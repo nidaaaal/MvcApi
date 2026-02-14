@@ -1,0 +1,146 @@
+﻿@model RegisterViewModel;
+
+@{
+    ViewData["Title"] = "Register";
+}
+
+<nav class="cn">
+    <div>
+        <a asp-controller="Home" asp-action="Index"><img src="~/images/logo.png" class="logo" /> </a>
+    </div>
+    <div></div>
+    <div class="d-flex gap-2">
+        <a asp-controller="Account" asp-action="Login" class="btn">Login</a>
+        <a asp-controller="Account" asp-action="Register" class="btn">Register</a>
+    </div>
+</nav>
+
+<div class="containerform">
+   <form asp-action="Register" method="post">
+
+    <h1 class="title">Registration</h1>
+
+    <div class="form-group">
+       <label asp-for="UserName"></label>
+       <input asp-for="UserName" type="text" class="form-control"/>
+       <span asp-validation-for="UserName" class="error small"></span>
+    </div>
+
+    <div class="form-group">
+        <label asp-for="Password"></label>
+        <input asp-for="Password" type="password" class="form-control" />
+        <span asp-validation-for="Password" class="error small"></span>
+    </div>
+
+    <div class="form-group">
+        <label asp-for="ConfirmPassword"></label>
+        <input asp-for="ConfirmPassword" type="password" class="form-control" />
+        <span asp-validation-for="ConfirmPassword" class="error small"></span>
+    </div>
+
+        <h3 class="title">Personal Information</h3>
+
+    <div class="form-group">
+        <label asp-for="FirstName"></label>
+        <input asp-for="FirstName" class="form-control" />
+        <span asp-validation-for="FirstName" class="error small"></span>
+    </div>
+
+    <div class="form-group">
+        <label asp-for="LastName"></label>
+        <input asp-for="LastName" class="form-control"/>
+        <span asp-validation-for="LastName" class="error small"></span>
+    </div>
+
+    <div class="form-group">
+        <label asp-for="DisplayName"></label>
+        <input asp-for="DisplayName" class="form-control"/>
+        <span asp-validation-for="DisplayName" class="error small"></span>
+    </div>
+
+    <div class="form-group">
+        <label>Date Of Birth</label>
+        <div class="line">
+        <select asp-for="Day" id="ddlDay" class="form-control"></select>
+        <select asp-for="Month" id="ddlMonth" class="form-control"></select>
+        <select asp-for="Year" id="ddlYear" class="form-control"></select>
+        </div>
+        <span asp-validation-for="Year" class="error small"></span>
+        <span id="dobError" class="error small"></span>
+
+    </div>
+
+    <div class="form-group">
+        <label asp-for="Age"></label>
+        <input asp-for="Age" id="txtAge" class="form-control" readonly />
+        <span id="ageError" class="error small"></span>
+    </div>
+
+    <div class="form-group">
+        <label >Gender</label><br/>
+        <label>
+            <input type="radio" asp-for="Gender" value="1"/> Male
+        </label>
+        <label class="ms-3">
+            <input type="radio" asp-for="Gender"  value="0" /> Female
+        </label>
+            <span asp-validation-for="Gender" class="error small"></span>
+    </div>
+
+    <div class="form-group">
+        <label asp-for="Address"></label>
+        <input asp-for="Address" class="form-control"/>
+        <span asp-validation-for="Address" class="error small"></span>
+    </div>
+
+    <div class="form-group">
+        <label>State</label>
+        <select asp-for="State" id="ddlState" class="form-control">
+            <option value="">-- select state --</option>
+            <option value="Kerala">Kerala</option>
+            <option value="Tamilnadu">Tamilnadu</option>
+            <option value="Karnataka">Karnataka</option>
+        </select>
+        <span asp-validation-for="State" class="error small"></span>
+    </div>
+
+    <div class="form-group">
+        <label>City</label>
+        <select asp-for="City" id="ddlCity" class="form-control">
+            <option value="">-- select state first --</option>
+        </select>
+        <span asp-validation-for="City" class="error small"></span>
+    </div>
+
+    <div class="form-group">
+         <label asp-for="ZipCode"></label>
+         <input asp-for="ZipCode" class="form-control"/>
+         <span asp-validation-for="ZipCode" class="error small"></span>
+    </div>
+
+    <div class="form-group">
+         <label asp-for="Phone"></label>
+         <input asp-for="Phone" class="form-control"/>
+         <span asp-validation-for="Phone" class="error small"></span>
+    </div>
+
+    <div class="form-group">
+        <label asp-for="Mobile"></label>
+        <input asp-for="Mobile" class="form-control"/>
+        <span asp-validation-for="Mobile" class="error small"></span>
+    </div>
+
+    <br />
+    
+    <div class="line">
+    <button type="reset" class="btn">Cancel</button>
+    <button type="submit" class="btn">Register</button>
+    </div>
+
+   </form>
+</div>
+
+    @section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+    <script src="~/js/register.js"></script>
+    };
