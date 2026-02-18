@@ -20,9 +20,7 @@ namespace MvcApi.Controllers
         [HttpGet]
         public async Task<IActionResult> Profile()
         {
-            var userId = Convert.ToInt32(HttpContext.Session.GetInt32("userId"));
-
-            var result = await _userService.GetUserProfile(userId);
+            var result = await _userService.GetUserProfile();
 
 
             if(result == null)
@@ -47,9 +45,8 @@ namespace MvcApi.Controllers
                 return View(model);
             }
 
-            int userId = HttpContext.Session.GetInt32("userId") ?? 0;
 
-            var result = await _userService.UpdateUserProfile(userId,model);
+            var result = await _userService.UpdateUserProfile(model);
 
             if (!result.IsSuccess)
             {
@@ -76,8 +73,7 @@ namespace MvcApi.Controllers
             {
                 return View(model);
             }
-            var userId = HttpContext.Session.GetInt32("userId") ?? 0;
-            var result = await _userService.UpdateImage(userId,model.File);
+            var result = await _userService.UpdateImage(model.File);
 
             if (!result.IsSuccess)
             {

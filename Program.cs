@@ -15,14 +15,18 @@ builder.Services.AddSession( option=>{
 
 });
 
+builder.Services.AddHttpContextAccessor();
+builder.Services.AddTransient<JwtHandler>();
+
 builder.Services.AddHttpClient<IApiClient, ApiClient>(option =>
 {
     option.BaseAddress = new Uri(builder.Configuration["API:BaseUrl"] ?? "https://localhost:7180/api/");
     option.Timeout = TimeSpan.FromSeconds(30);
     option.DefaultRequestHeaders.Accept.Clear();
-    option.DefaultRequestHeaders.Accept.Add( new MediaTypeWithQualityHeaderValue("application/json"));
+    option.DefaultRequestHeaders.Accept.Add(new MediaTypeWithQualityHeaderValue("application/json"));
 
-});
+})
+.AddHttpMessageHandler<JwtHandler>();
 
 builder.Services.AddControllersWithViews();
 

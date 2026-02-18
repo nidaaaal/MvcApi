@@ -10,31 +10,38 @@
         
         }
 
-        public async Task<T?> Get<T>(string endpoint)
+        public async Task<T?> Get<T>(string endpoint, CancellationToken cancellationToken = default)
         {
-            var response = await _client.GetAsync(endpoint);
+            var response = await _client.GetAsync(endpoint,cancellationToken);
             if(! response.IsSuccessStatusCode) throw new ApplicationException(await response.Content.ReadAsStringAsync()); 
             return await response.Content.ReadFromJsonAsync<T>(); 
         }
 
-        public async Task<TResult?> Post<TRequest, TResult>(string endpoint, TRequest request)
+        public async Task<TResult?> Post<TRequest, TResult>(string endpoint, TRequest request, CancellationToken cancellationToken = default)
         {
-            var response = await _client.PostAsJsonAsync(endpoint, request);
+            var response = await _client.PostAsJsonAsync(endpoint, request,cancellationToken);
             if (!response.IsSuccessStatusCode) throw new ApplicationException(await response.Content.ReadAsStringAsync());
             return await response.Content.ReadFromJsonAsync<TResult>();
         }
 
-        public async Task<TResult?> Put<TRequset, TResult>(string endpoint, TRequset requset)
+        public async Task<TResult?> Post<TResult>(string endpoint, CancellationToken cancellationToken = default)
         {
-            var response  = await _client.PutAsJsonAsync(endpoint, requset);
+            var response = await _client.PostAsJsonAsync(endpoint, new {},cancellationToken);
+            if (!response.IsSuccessStatusCode) throw new ApplicationException(await response.Content.ReadAsStringAsync());
+            return await response.Content.ReadFromJsonAsync<TResult>();
+        }
+
+        public async Task<TResult?> Put<TRequset, TResult>(string endpoint, TRequset requset, CancellationToken cancellationToken = default)
+        {
+            var response  = await _client.PutAsJsonAsync(endpoint, requset,cancellationToken);
             if(!response.IsSuccessStatusCode) throw new ApplicationException(await response.Content.ReadAsStringAsync());
             return await response.Content.ReadFromJsonAsync<TResult>();
 
         }
 
-        public async Task<TResult?> Patch<TRequset, TResult>(string endpoint, TRequset requset)
+        public async Task<TResult?> Patch<TRequset, TResult>(string endpoint, TRequset requset, CancellationToken cancellationToken = default)
         {
-            var response = await _client.PatchAsJsonAsync(endpoint, requset);
+            var response = await _client.PatchAsJsonAsync(endpoint, requset,cancellationToken);
             if (!response.IsSuccessStatusCode) throw new ApplicationException(await response.Content.ReadAsStringAsync());
             return await response.Content.ReadFromJsonAsync<TResult>();
         }

@@ -1,6 +1,7 @@
 ﻿using Microsoft.AspNetCore.Mvc;
 using MvcApi.Models.ViewModels;
 using MvcApi.Services.Interfaces;
+using System.Reflection;
 
 namespace MvcApi.Controllers
 {
@@ -67,15 +68,27 @@ namespace MvcApi.Controllers
             TempData["SuccessMessage"] ="Login Sucessfull";
 
             HttpContext.Session.SetInt32("userId", result.UserId??0);
+            HttpContext.Session.SetString("token", result.Token ?? "");
 
             return RedirectToAction("Profile", "User");
 
         }
 
         [HttpPost]
-        public IActionResult Logout()
+        public async Task<IActionResult> Logout()
         {
+
+            var result = await _userService.Logout();
+            if (!result.IsSuccess)
+            {
+                ModelState.AddModelError("", result.ErrorMessage);
+            }
+
             HttpContext.Session.Clear();
+
+
+            TempData["SuccessMessage"] = "Logout Sucessfull";
+
             return RedirectToAction("Login");
 
         }
@@ -96,9 +109,7 @@ namespace MvcApi.Controllers
                 return View(model);
             };
 
-            int userId = HttpContext.Session.GetInt32("userId") ?? 0;
-
-            var result = await _userService.ChangePassword(userId, model);
+            var result = await _userService.ChangePassword(model);
             if (!result.IsSuccess)
             {
                 ModelState.AddModelError("", result.ErrorMessage);

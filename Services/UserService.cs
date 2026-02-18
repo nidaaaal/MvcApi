@@ -1,25 +1,19 @@
-﻿using BCrypt.Net;
-using Microsoft.AspNetCore.Http.HttpResults;
-using MvcApi.Helper;
+﻿using MvcApi.Helper;
 using MvcApi.Services.Interfaces;
 using MvcApi.Models.Common;
 using MvcApi.Models.Entities;
 using MvcApi.Models.ViewModels;
-using System.Diagnostics;
-using Microsoft.AspNetCore.Identity.Data;
 using MvcApi.DTOs;
 
 namespace MvcApi.Services
 {
     public class UserService : IUserService
     {
-        private readonly IWebHostEnvironment _env;
         private readonly IConfiguration _config;
         private readonly IApiClient _api;
 
-        public UserService(IWebHostEnvironment webHostEnvironment,IApiClient apiClient,IConfiguration configuration) 
+        public UserService(IApiClient apiClient,IConfiguration configuration) 
         { 
-            _env = webHostEnvironment;
             _api = apiClient;
             _config = configuration;
         }
@@ -44,9 +38,6 @@ namespace MvcApi.Services
                 Phone = model.Phone
             };
 
-
-            try
-            {
                 var result = await _api.Post<RegisterRequestDto, ApiResponse<string>>("account/register", requestDto) ?? throw new Exception();
                 if (!result.IsSuccess)
                 {
@@ -54,13 +45,7 @@ namespace MvcApi.Services
                 }
                 return new AccountResult { IsSuccess = true };
 
-            }
-
-            catch (Exception ex)
-            {
-                return new AccountResult { IsSuccess = false, ErrorMessage = ex.Message };
-
-            }
+            
         }
 
         public async Task<AccountResult> LoginUser(string username, string password)
@@ -71,28 +56,33 @@ namespace MvcApi.Services
                 Password = password
             };
 
-            try
-            {
-                var result = await _api.Post<LoginRequestDto, ApiResponse<int>>("account/login", requestDto) ?? throw new Exception();
+            
+                var result = await _api.Post<LoginRequestDto, ApiResponse<AuthResponseDto>>("account/login", requestDto) ?? throw new Exception();
 
-                if (!result.IsSuccess)
+                var token = result.Data?.Token;
+                if (!result.IsSuccess && token==null)
                 {
                     return new AccountResult { IsSuccess = false, ErrorMessage = result.Message ?? "OPERATION FAILED" };
                 }
-                return new AccountResult { IsSuccess = true,UserId=result.Data };
 
-            }
-
-            catch (Exception ex)
-            {
-                return new AccountResult { IsSuccess = false, ErrorMessage = ex.Message };
-
-            }
+                return new AccountResult { IsSuccess = true,UserId=result.Data?.Id ,Token = token };
         }
-        public async Task<UserProfileViewModel?> GetUserProfile(int id)
+
+        public async Task<AccountResult> Logout()
+        {
+            var result = await _api.Post<ApiResponse<string>>("account/logout") ?? throw new Exception();
+
+            if (!result.IsSuccess)
+            {
+                return new AccountResult { IsSuccess = false, ErrorMessage = result.Message ?? "OPERATION FAILED" };
+            }
+            return new AccountResult { IsSuccess = true};
+        }
+
+        public async Task<UserProfileViewModel?> GetUserProfile()
         {
 
-            var result = await _api.Get<ApiResponse<Users?>>($"user/profile/{id}") ?? throw new Exception();
+            var result = await _api.Get<ApiResponse<Users?>>("user/profile") ?? throw new Exception();
 
             var baseUrl = _config["API:ServerUrl"];
 
@@ -122,7 +112,7 @@ namespace MvcApi.Services
             
         }
 
-        public async Task<AccountResult> UpdateUserProfile(int id, UserProfileViewModel model)
+        public async Task<AccountResult> UpdateUserProfile(UserProfileViewModel model)
         {
             var dob = new DateTime(model.Year, model.Month, model.Day);
 
@@ -140,26 +130,16 @@ namespace MvcApi.Services
                 Phone = model.Phone,
                 Mobile = model.Mobile
             };
-
-            try
-            {
-                var result = await _api.Put<UpdateProfileDto, ApiResponse<string>>($"user/profile/{id}", requestDto) ?? throw new Exception();
+                var result = await _api.Put<UpdateProfileDto, ApiResponse<string>>("user/profile", requestDto) ?? throw new Exception();
 
                 if (!result.IsSuccess)
                 {
                     return new AccountResult { IsSuccess = false, ErrorMessage = result.Message ?? "OPERATION FAILED" };
                 }
                 return new AccountResult { IsSuccess = true };
-
-            }
-            catch (Exception ex)
-            {
-                return new AccountResult { IsSuccess = false, ErrorMessage = ex.Message };
-
-            }
         }
 
-        public async Task<AccountResult> ChangePassword(int id,ChangePasswordViewModel model)
+        public async Task<AccountResult> ChangePassword(ChangePasswordViewModel model)
         {
             var requestDto = new PasswordChangeDto
             {
@@ -167,46 +147,29 @@ namespace MvcApi.Services
                 NewPassword = model.NewPassword,
                 ConfirmPassword = model.ConfirmPassword
             };
-             
-            try
+
+            var result = await _api.Patch<PasswordChangeDto, ApiResponse<string>>($"account/password", requestDto) ?? throw new Exception();
+
+            if (!result.IsSuccess)
             {
-                var result = await _api.Patch<PasswordChangeDto,ApiResponse<string>>($"account/password/{id}", requestDto) ?? throw new Exception();
-
-                if (!result.IsSuccess)
-                {
-                    return new AccountResult { IsSuccess = false, ErrorMessage = result.Message ?? "OPERATION FAILED" };
-                }
-                return new AccountResult { IsSuccess = true };
-
+                return new AccountResult { IsSuccess = false, ErrorMessage = result.Message ?? "OPERATION FAILED" };
             }
-            catch (Exception ex)
-            {
-                return new AccountResult { IsSuccess = false, ErrorMessage = ex.Message };
+            return new AccountResult { IsSuccess = true };
 
-            }
         }
 
-        public async Task<AccountResult> UpdateImage(int id, IFormFile file)
+        public async Task<AccountResult> UpdateImage(IFormFile file)
         {
-            try
-            {
 
-               var result = await _api.PostFormFiles<ApiResponse<string>>($"user/profile/image/{id}", file) ?? throw new Exception();
+               var result = await _api.PostFormFiles<ApiResponse<string>>("user/profile/image", file) ?? throw new Exception();
 
                 if (!result.IsSuccess)
                 {
                     return new AccountResult { IsSuccess = false, ErrorMessage = result.Message ?? "OPERATION FAILED" };
                 }
                 return new AccountResult { IsSuccess = true };
-            }
-            catch (Exception ex)
-            {
-                return new AccountResult { IsSuccess = false, ErrorMessage = ex.Message };
-            }
-
          
         }
-
 
     }
 }

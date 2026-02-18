@@ -9,13 +9,14 @@ namespace MvcApi.Services.Interfaces
         Task<AccountResult> RegisterUser(RegisterViewModel userRegisterDto);
 
         Task<AccountResult> LoginUser(string username, string password);
+        Task<AccountResult> Logout();
 
-        Task<UserProfileViewModel?> GetUserProfile(int id);
+        Task<UserProfileViewModel?> GetUserProfile();
 
-        Task<AccountResult> UpdateUserProfile(int id,UserProfileViewModel profileViewModel);
+        Task<AccountResult> UpdateUserProfile(UserProfileViewModel profileViewModel);
 
-        Task<AccountResult> ChangePassword(int id,ChangePasswordViewModel changePasswordView);
+        Task<AccountResult> ChangePassword(ChangePasswordViewModel changePasswordView);
 
-        Task<AccountResult> UpdateImage(int id, IFormFile file);
+        Task<AccountResult> UpdateImage(IFormFile file);
     }
 }
