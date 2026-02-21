@@ -1,9 +1,11 @@
-﻿using MvcApi.Helper;
-using MvcApi.Services.Interfaces;
+﻿using AutoMapper;
+using Azure;
+using MvcApi.DTOs;
+using MvcApi.Helper;
 using MvcApi.Models.Common;
 using MvcApi.Models.Entities;
 using MvcApi.Models.ViewModels;
-using MvcApi.DTOs;
+using MvcApi.Services.Interfaces;
 
 namespace MvcApi.Services
 {
@@ -11,32 +13,18 @@ namespace MvcApi.Services
     {
         private readonly IConfiguration _config;
         private readonly IApiClient _api;
+        private readonly IMapper _mapper;
 
-        public UserService(IApiClient apiClient,IConfiguration configuration) 
+        public UserService(IApiClient apiClient,IConfiguration configuration,IMapper mapper) 
         { 
             _api = apiClient;
             _config = configuration;
+            _mapper = mapper;
         }
 
         public async Task<AccountResult> RegisterUser(RegisterViewModel model)
         {
-            var dob = new DateTime(model.Year, model.Month, model.Day);
-            var requestDto = new RegisterRequestDto
-            {
-                UserName = model.UserName,
-                Password = model.Password,
-                FirstName = model.FirstName,
-                LastName = model.LastName,
-                DisplayName = model.DisplayName,
-                DateOfBirth = dob,
-                Gender = model.Gender == 1 ? true:false,
-                Address = model.Address,
-                State = model.State,
-                City = model.City,
-                ZipCode = int.Parse(model.ZipCode),
-                Mobile = model.Mobile,
-                Phone = model.Phone
-            };
+            var requestDto = _mapper.Map<RegisterRequestDto>(model);
 
                 var result = await _api.Post<RegisterRequestDto, ApiResponse<string>>("account/register", requestDto) ?? throw new Exception();
                 if (!result.IsSuccess)
@@ -44,7 +32,6 @@ namespace MvcApi.Services
                     return new AccountResult { IsSuccess = false, ErrorMessage = result.Message ?? "OPERATION FAILED" };
                 }
                 return new AccountResult { IsSuccess = true };
-
             
         }
 
@@ -60,12 +47,12 @@ namespace MvcApi.Services
                 var result = await _api.Post<LoginRequestDto, ApiResponse<AuthResponseDto>>("account/login", requestDto) ?? throw new Exception();
 
                 var token = result.Data?.Token;
-                if (!result.IsSuccess && token==null)
+                if (!result.IsSuccess)
                 {
                     return new AccountResult { IsSuccess = false, ErrorMessage = result.Message ?? "OPERATION FAILED" };
                 }
 
-                return new AccountResult { IsSuccess = true,UserId=result.Data?.Id ,Token = token };
+                return new AccountResult { IsSuccess = true,UserId=result.Data?.Id ,Token = token ,IsAdmin = result.Data.IsAdmin };
         }
 
         public async Task<AccountResult> Logout()
@@ -88,49 +75,19 @@ namespace MvcApi.Services
 
             if (!result.IsSuccess) return null;
 
-            var profile = result.Data ?? throw new Exception();
+            var profile = _mapper.Map<UserProfileViewModel>(result.Data);
 
-            return new UserProfileViewModel
-            {
-                FirstName = profile.FirstName,
-                LastName = profile.LastName,
-                DisplayName = profile.DisplayName ?? "",
-                DateOfBirth = profile.DateOfBirth.ToString("dd/MM/yyyy"),
-                Day = profile.DateOfBirth.Day,
-                Month = profile.DateOfBirth.Month,
-                Year = profile.DateOfBirth.Year,
-                Age = profile.Age,
-                Gender = profile.Gender ? "Male" : "Female",
-                Address = profile.Address ?? "",
-                City = profile.City ?? "",
-                State = profile.State ?? "",
-                ZipCode = profile.ZipCode,
-                Phone = profile.Phone,
-                Mobile = profile.Mobile ?? "",
-                ProfilePath = profile.ProfileImagePath == null ? $"{baseUrl}/images/profile.jpg" : $"{baseUrl}{profile.ProfileImagePath}"
-            };
-            
+            profile.ProfileImagePath = profile.ProfileImagePath == null ? $"{baseUrl}/images/profile.jpg" : $"{baseUrl}{profile.ProfileImagePath}";
+
+            return profile;
+
         }
 
         public async Task<AccountResult> UpdateUserProfile(UserProfileViewModel model)
         {
-            var dob = new DateTime(model.Year, model.Month, model.Day);
+            var requestDto = _mapper.Map<UpdateProfileDto>(model);
 
-            var requestDto = new UpdateProfileDto
-            {
-                FirstName = model.FirstName,
-                LastName = model.LastName,
-                DisplayName = model.DisplayName,
-                DateOfBirth = dob,
-                Gender = model.GenderCode == 1 ? true : false,
-                Address = model.Address,
-                City = model.City,
-                State = model.State,
-                ZipCode = model.ZipCode,
-                Phone = model.Phone,
-                Mobile = model.Mobile
-            };
-                var result = await _api.Put<UpdateProfileDto, ApiResponse<string>>("user/profile", requestDto) ?? throw new Exception();
+            var result = await _api.Put<UpdateProfileDto, ApiResponse<string>>("user/profile", requestDto) ?? throw new Exception();
 
                 if (!result.IsSuccess)
                 {

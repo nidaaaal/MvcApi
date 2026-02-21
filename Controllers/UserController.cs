@@ -32,7 +32,7 @@ namespace MvcApi.Controllers
 
             HttpContext.Session.SetString("name", result.DisplayName ?? result.FirstName);
 
-            HttpContext.Session.SetString("profileImage",result.ProfilePath);
+            HttpContext.Session.SetString("profileImage",result.ProfileImagePath);
             
             return View(result);
         }
@@ -56,7 +56,7 @@ namespace MvcApi.Controllers
 
             TempData["SuccessMessage"] = "Profile Updated successfully.";
 
-            return View(model);
+            return RedirectToAction("Profile");
             
         }
 

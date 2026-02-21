@@ -46,6 +46,19 @@
             return await response.Content.ReadFromJsonAsync<TResult>();
         }
 
+        public async Task<TResult?> Delete<TResult>(string endpoint, CancellationToken cancellationToken = default)
+        {
+            var response = await _client.DeleteAsync(endpoint, cancellationToken);
+
+            if (!response.IsSuccessStatusCode)
+            {
+                var error = await response.Content.ReadAsStringAsync(cancellationToken);
+                throw new ApplicationException(error);
+            }
+
+            return await response.Content.ReadFromJsonAsync<TResult>();
+        }
+
         public async Task<TResult?> PostFormFiles<TResult>(string endpoint,IFormFile file,CancellationToken cancellationToken=default)
         {
             using var content = new MultipartFormDataContent();

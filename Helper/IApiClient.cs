@@ -11,6 +11,8 @@
         Task<TResult?> Put<TRequset, TResult>(string endpoint, TRequset requset, CancellationToken cancellationToken = default);
 
         Task<TResult?> Patch<TRequset, TResult>(string endpoint, TRequset requset, CancellationToken cancellationToken = default);
+        
+        Task<TResult?> Delete<TResult>(string endpoint, CancellationToken cancellationToken = default);
 
         Task<TResult?> PostFormFiles<TResult>(string endpoint, IFormFile file, CancellationToken cancellationToken = default);
 

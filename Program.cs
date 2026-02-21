@@ -1,6 +1,7 @@
 using MvcApi.Helper;
 using MvcApi.Services;
 using MvcApi.Services.Interfaces;
+using MvcApp.Services;
 using System.Net.Http.Headers;
 using static System.Net.WebRequestMethods;
 
@@ -31,6 +32,9 @@ builder.Services.AddHttpClient<IApiClient, ApiClient>(option =>
 builder.Services.AddControllersWithViews();
 
 builder.Services.AddScoped<IUserService, UserService>();
+builder.Services.AddScoped<IAdminServices, AdminServices>();
+
+builder.Services.AddAutoMapper(AppDomain.CurrentDomain.GetAssemblies());
 
 var app = builder.Build();
 

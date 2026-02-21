@@ -70,6 +70,8 @@ namespace MvcApi.Controllers
             HttpContext.Session.SetInt32("userId", result.UserId??0);
             HttpContext.Session.SetString("token", result.Token ?? "");
 
+            if (result.IsAdmin) return RedirectToAction("Users", "Admin");
+
             return RedirectToAction("Profile", "User");
 
         }
