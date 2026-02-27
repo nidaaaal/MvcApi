@@ -22,7 +22,7 @@
     <div class="containerform">
         <h1 class="title">Update Profile Image</h1>
         <div class="form-group">
-         <input type="file" asp-for="File" class="form-control" id="imageInput">
+            <input type="file" asp-for="File" class="form-control" id="imageInput" accept="image/*" />
     </div>
 
     <div class="line">
@@ -34,7 +34,7 @@
         <hr />
         <h3 class="title">Preview</h3>
         <div class="d-flex justify-content-center mb-3">
-            <img src="~/images/preview.jpg" alt="previwImage" id="previewImage" class="bgimg" />
+            <img src="~/images/preview.jpg" alt="previwImage" id="previewImage" class="preview" />
         </div>
 </form>
 
